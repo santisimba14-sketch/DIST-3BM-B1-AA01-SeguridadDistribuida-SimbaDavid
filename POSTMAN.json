@@ -1,0 +1,619 @@
+{
+  "info": {
+    "_postman_id": "1700633d-cdf0-46c5-9987-cfd7fe75f2fa",
+    "name": "Sistema Autenticacion Distribuido - AA01",
+    "description": "Colección completa de pruebas para Auth.Api (7001), Usuarios.Api (7002) y Notificaciones.Api (7003).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57528362",
+    "_collection_link": "https://go.postman.co/collection/57528362-1700633d-cdf0-46c5-9987-cfd7fe75f2fa?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Registro y Compensacion Distribuida",
+      "item": [
+        {
+          "name": "1.1 Registro Exitoso (Cliente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Carlos\",\n  \"apellidos\": \"Mendoza\",\n  \"email\": \"carlos.prueba@gmail.com\",\n  \"password\": \"Password123*\",\n  \"telefono\": \"0991234567\",\n  \"direccion\": \"Quito, Ecuador\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/registro",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Registro Correo Duplicado (Error 400/409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Carlos\",\n  \"apellidos\": \"Mendoza\",\n  \"email\": \"carlos.prueba@gmail.com\",\n  \"password\": \"Password123*\",\n  \"telefono\": \"0991234567\",\n  \"direccion\": \"Quito, Ecuador\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/registro",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Registro Contrasena Debil (Error 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Test\",\n  \"apellidos\": \"Debil\",\n  \"email\": \"test.debil@gmail.com\",\n  \"password\": \"12345\",\n  \"telefono\": \"0990000000\",\n  \"direccion\": \"Quito\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/registro",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Compensacion Distribuida (Apagar Usuarios.Api antes)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Usuario\",\n  \"apellidos\": \"Rollback\",\n  \"email\": \"rollback.prueba@gmail.com\",\n  \"password\": \"Password123*\",\n  \"telefono\": \"0998887777\",\n  \"direccion\": \"Quito\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/registro",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Login, Fuerza Bruta y Google OAuth",
+      "item": [
+        {
+          "name": "2.1 Login Cliente (Guarda TOKEN_CLIENTE automatico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"TOKEN_CLIENTE\", jsonData.token);",
+                  "    console.log(\"TOKEN_CLIENTE guardado correctamente\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"carlos.prueba@gmail.com\",\n  \"password\": \"Password123*\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/login",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Login Admin Seed (Guarda TOKEN_ADMIN automatico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"TOKEN_ADMIN\", jsonData.token);",
+                  "    console.log(\"TOKEN_ADMIN guardado correctamente\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@sistema.com\",\n  \"password\": \"Admin123*\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/login",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Fuerza Bruta / Lockout (Enviar 5 veces -> 423 Locked)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"carlos.prueba@gmail.com\",\n  \"password\": \"ClaveIncorrecta999*\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/login",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 Login con Google OAuth (Token del Paso 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"TOKEN_CLIENTE\", jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{GOOGLE_ID_TOKEN}}\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/google",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "google"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Perfiles y Control de Acceso (RBAC)",
+      "item": [
+        {
+          "name": "3.1 Mi Perfil Sin Token (Error 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{USUARIOS_URL}}/api/usuarios/mi-perfil",
+              "host": [
+                "{{USUARIOS_URL}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "mi-perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 Consultar Mi Perfil (Con TOKEN_CLIENTE)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_CLIENTE}}"
+              }
+            ],
+            "url": {
+              "raw": "{{USUARIOS_URL}}/api/usuarios/mi-perfil",
+              "host": [
+                "{{USUARIOS_URL}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "mi-perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.3 Actualizar Mi Perfil (Con TOKEN_CLIENTE)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_CLIENTE}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"David Santiago\",\n  \"apellidos\": \"Simba Miniguano\",\n  \"telefono\": \"0987654321\",\n  \"direccion\": \"Quito, Pichincha\"\n}"
+            },
+            "url": {
+              "raw": "{{USUARIOS_URL}}/api/usuarios/mi-perfil",
+              "host": [
+                "{{USUARIOS_URL}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "mi-perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.4 Escalada Denegada Cliente a Ruta Admin (Error 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_CLIENTE}}"
+              }
+            ],
+            "url": {
+              "raw": "{{USUARIOS_URL}}/api/usuarios",
+              "host": [
+                "{{USUARIOS_URL}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.5 Listar Todos los Usuarios (Con TOKEN_ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{USUARIOS_URL}}/api/usuarios",
+              "host": [
+                "{{USUARIOS_URL}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.6 Asignar Rol Administrador (Con TOKEN_ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"davidsimba.1120@gmail.com\",\n  \"rol\": \"Administrador\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/asignar-rol",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "asignar-rol"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.7 Listar Usuarios y Roles en Auth.Api (Con TOKEN_ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/usuarios-roles",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "usuarios-roles"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Recuperacion de Clave y Notificaciones",
+      "item": [
+        {
+          "name": "4.1 Olvide Contrasena (Envia Token al Gmail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"davidsimba.1120@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/olvide-contrasena",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "olvide-contrasena"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 Restablecer Contrasena (Con Token del Gmail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"davidsimba.1120@gmail.com\",\n  \"token\": \"{{RESET_TOKEN}}\",\n  \"nuevaPassword\": \"NuevaClaveSegura2026*\"\n}"
+            },
+            "url": {
+              "raw": "{{AUTH_URL}}/api/auth/restablecer-contrasena",
+              "host": [
+                "{{AUTH_URL}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "restablecer-contrasena"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.3 Enviar Notificacion Directa Sin X-Api-Key (Error 401/403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinatario\": \"davidsimba.1120@gmail.com\",\n  \"asunto\": \"Prueba Seguridad Interna\",\n  \"tipo\": \"Alerta\",\n  \"contenido\": \"Intento sin llave interna\"\n}"
+            },
+            "url": {
+              "raw": "{{NOTIF_URL}}/api/notificaciones/enviar",
+              "host": [
+                "{{NOTIF_URL}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "enviar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.4 Historial Auditoria Notificaciones (Con TOKEN_ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{NOTIF_URL}}/api/notificaciones/historial",
+              "host": [
+                "{{NOTIF_URL}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "historial"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "AUTH_URL",
+      "value": "https://localhost:7001"
+    },
+    {
+      "key": "USUARIOS_URL",
+      "value": "https://localhost:7002"
+    },
+    {
+      "key": "NOTIF_URL",
+      "value": "https://localhost:7003"
+    },
+    {
+      "key": "TOKEN_CLIENTE",
+      "value": ""
+    },
+    {
+      "key": "TOKEN_ADMIN",
+      "value": ""
+    },
+    {
+      "key": "INTERNAL_KEY",
+      "value": "ClaveInternaSuperSecretaMicroservicios2026*"
+    },
+    {
+      "key": "GOOGLE_ID_TOKEN",
+      "value": "PEGA_AQUI_EL_TOKEN_DEL_PASO_2_DE_GOOGLE"
+    },
+    {
+      "key": "RESET_TOKEN",
+      "value": "PEGA_AQUI_EL_TOKEN_QUE_LLEGO_AL_GMAIL"
+    }
+  ]
+}

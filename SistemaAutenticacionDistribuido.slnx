@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Auth.Api/">
+    <Project Path="Auth.Api/Auth.Api/Auth.Api.csproj" />
+  </Folder>
+  <Folder Name="/Notificaciones.Api/">
+    <Project Path="Notificaciones.Api/Notificaciones.Api/Notificaciones.Api.csproj" />
+  </Folder>
+  <Folder Name="/Usuarios.Api/">
+    <Project Path="Usuarios.Api/Usuarios.Api/Usuarios.Api.csproj" />
+  </Folder>
+</Solution>

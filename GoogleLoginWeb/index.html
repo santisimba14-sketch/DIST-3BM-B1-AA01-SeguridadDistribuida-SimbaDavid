@@ -1,0 +1,394 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prueba de Google Sign-In - Sistema Autenticación Distribuido</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #202124;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --success: #1e8e3e;
+      --error: #d93025;
+      --code-bg: #282c34;
+      --code-text: #abb2bf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-info { background: #e8f0fe; color: var(--primary); }
+    .badge-success { background: #e6f4ea; color: var(--success); }
+    .badge-error { background: #fce8e6; color: var(--error); }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.2);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.btn-secondary {
+      background: #5f6368;
+    }
+
+    button.btn-secondary:hover {
+      background: #3c4043;
+    }
+
+    button.btn-copy {
+      background: #e8f0fe;
+      color: var(--primary);
+      border: 1px solid #d2e3fc;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    button.btn-copy:hover {
+      background: #d2e3fc;
+    }
+
+    .code-container {
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .code-container .btn-copy {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 220px;
+    }
+
+    .log-item {
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .log-item.info { background: #e8f0fe; color: #174ea6; }
+    .log-item.success { background: #e6f4ea; color: #137333; }
+    .log-item.error { background: #fce8e6; color: #c5221f; }
+
+    #googleButtonContainer {
+      min-height: 44px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sistema de Autenticación Distribuido</h1>
+      <p>Prueba integral de Google Sign-In, intercambio de token en Auth.Api y consulta en Usuarios.Api</p>
+    </header>
+
+    <!-- 1. Configuración de Google Client ID -->
+    <div class="card">
+      <h2><span class="badge badge-info">Paso 1</span> Configuración Google OAuth 2.0</h2>
+      <div class="form-group">
+        <label for="googleClientId">Google Client ID:</label>
+        <input type="text" id="googleClientId" placeholder="Ej: 123456789-abcdef.apps.googleusercontent.com" value="" />
+      </div>
+      <div class="button-group">
+        <button id="btnInitGoogle" onclick="inicializarBotonGoogle()">Guardar e Inicializar Botón</button>
+      </div>
+      <div id="googleButtonContainer"></div>
+    </div>
+
+    <!-- 2. Credential recibido de Google (idToken) -->
+    <div class="card">
+      <h2><span class="badge badge-info">Paso 2</span> Google ID Token (Recibido desde Google Identity Services)</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Este token firmado por Google se enviará a Auth.Api (https://localhost:7001/api/auth/google).</p>
+      <div class="code-container">
+        <button class="btn-copy" onclick="copiarAlPortapapeles('googleTokenRaw')">Copiar</button>
+        <pre id="googleTokenRaw">Esperando inicio de sesión con Google...</pre>
+      </div>
+    </div>
+
+    <!-- 3. Intercambio por JWT Local en Auth.Api -->
+    <div class="card">
+      <h2><span class="badge badge-info">Paso 3</span> Respuesta de Auth.Api (JWT Local emitido)</h2>
+      <div class="code-container">
+        <button class="btn-copy" onclick="copiarAlPortapapeles('authApiResponse')">Copiar</button>
+        <pre id="authApiResponse">No se ha enviado la solicitud a Auth.Api aún.</pre>
+      </div>
+    </div>
+
+    <!-- 4. Consulta a Usuarios.Api usando el JWT -->
+    <div class="card">
+      <h2><span class="badge badge-info">Paso 4</span> Consulta a Usuarios.Api (GET api/usuarios/mi-perfil)</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Usa el token JWT devuelto en el Paso 3 con cabecera <code>Authorization: Bearer {token}</code>.</p>
+      <div class="button-group" style="margin-bottom: 10px;">
+        <button id="btnConsultarPerfil" onclick="consultarMiPerfil()" disabled>Reconsultar Mi Perfil</button>
+      </div>
+      <div class="code-container">
+        <button class="btn-copy" onclick="copiarAlPortapapeles('usuariosApiResponse')">Copiar</button>
+        <pre id="usuariosApiResponse">Esperando token JWT para consultar Usuarios.Api...</pre>
+      </div>
+    </div>
+
+    <!-- 5. Bitácora de Eventos -->
+    <div class="card">
+      <h2>Registro de Eventos</h2>
+      <div id="eventLogs"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentLocalJwt = "";
+
+    // Cargar Client ID guardado previamente en LocalStorage si existe
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedClientId = localStorage.getItem("GoogleClientId") || "";
+      if (savedClientId) {
+        document.getElementById("googleClientId").value = savedClientId;
+        inicializarBotonGoogle();
+      }
+    });
+
+    function log(tipo, mensaje) {
+      const container = document.getElementById("eventLogs");
+      const item = document.createElement("div");
+      item.className = `log-item ${tipo}`;
+      item.innerHTML = `<span>${mensaje}</span><span style="opacity: 0.7;">${new Date().toLocaleTimeString()}</span>`;
+      container.prepend(item);
+    }
+
+    function inicializarBotonGoogle() {
+      const clientId = document.getElementById("googleClientId").value.trim();
+      if (!clientId) {
+        alert("Por favor ingrese su Google Client ID.");
+        return;
+      }
+
+      localStorage.setItem("GoogleClientId", clientId);
+      log("info", "Inicializando Google Identity Services con Client ID ingresado...");
+
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+        log("error", "La librería de Google Identity Services aún no se ha cargado. Verifique su conexión.");
+        return;
+      }
+
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+
+      const buttonDiv = document.getElementById("googleButtonContainer");
+      buttonDiv.innerHTML = "";
+      google.accounts.id.renderButton(buttonDiv, {
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        shape: "rectangular",
+        width: 250
+      });
+
+      log("success", "Botón de Google renderizado correctamente.");
+    }
+
+    async function handleCredentialResponse(response) {
+      log("success", "ID Token recibido desde Google Identity Services.");
+      const idToken = response.credential;
+      document.getElementById("googleTokenRaw").textContent = idToken;
+
+      // Paso 3: Enviar POST a Auth.Api
+      await autenticarConGoogleEnAuthApi(idToken);
+    }
+
+    async function autenticarConGoogleEnAuthApi(idToken) {
+      const authApiUrl = "https://localhost:7001/api/auth/google";
+      log("info", `Enviando ID Token a Auth.Api (${authApiUrl})...`);
+
+      try {
+        const response = await fetch(authApiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ idToken: idToken })
+        });
+
+        const data = await response.json();
+        document.getElementById("authApiResponse").textContent = JSON.stringify(data, null, 2);
+
+        if (response.ok && data.token) {
+          currentLocalJwt = data.token;
+          log("success", "Autenticación exitosa en Auth.Api. JWT local recibido.");
+          document.getElementById("btnConsultarPerfil").removeAttribute("disabled");
+
+          // Paso 4: Consultar automáticamente el perfil en Usuarios.Api
+          await consultarMiPerfil();
+        } else {
+          log("error", `Error en Auth.Api (${response.status}): ${data.mensaje || 'Error desconocido'}`);
+        }
+      } catch (err) {
+        log("error", `Error de conexión al llamar a Auth.Api: ${err.message}. Verifique si https://localhost:7001 está activo y el certificado SSL es de confianza.`);
+        document.getElementById("authApiResponse").textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function consultarMiPerfil() {
+      if (!currentLocalJwt) {
+        alert("No hay un token JWT disponible.");
+        return;
+      }
+
+      const usuariosApiUrl = "https://localhost:7002/api/usuarios/mi-perfil";
+      log("info", `Consultando perfil en Usuarios.Api (${usuariosApiUrl})...`);
+
+      try {
+        const response = await fetch(usuariosApiUrl, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${currentLocalJwt}`
+          }
+        });
+
+        const data = await response.json();
+        document.getElementById("usuariosApiResponse").textContent = JSON.stringify(data, null, 2);
+
+        if (response.ok) {
+          log("success", "Perfil de usuario obtenido con éxito desde Usuarios.Api.");
+        } else {
+          log("error", `Error en Usuarios.Api (${response.status}): ${data.mensaje || 'Error desconocido'}`);
+        }
+      } catch (err) {
+        log("error", `Error de conexión al llamar a Usuarios.Api: ${err.message}`);
+        document.getElementById("usuariosApiResponse").textContent = `Error: ${err.message}`;
+      }
+    }
+
+    function copiarAlPortapapeles(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        log("info", "Contenido copiado al portapapeles.");
+      }).catch(err => {
+        log("error", "No se pudo copiar: " + err);
+      });
+    }
+  </script>
+</body>
+</html>
